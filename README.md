@@ -19,7 +19,7 @@ It replicates and enhances the existing features with a mobile-first experience 
 | ---------------- | -------------------------------------------- |
 | Framework        | React Native (Expo)                          |
 | Navigation       | React Navigation – Drawer & Stack Navigation |
-| Backend          | Firebase Firestore                           |
+| Backend          | Firebase Firestore + Flask (Manufacturing)   |
 | API Integration  | YouTube Data API v3                          |
 | Styling          | NativeWind and React Native Paper (planned)  |
 | State Management | React Context API (future: Redux )           |
@@ -36,6 +36,7 @@ It replicates and enhances the existing features with a mobile-first experience 
 - User authentication (planned): Firebase authentication
 - Responsive UI for Android and iOS
 - Firestore integration for storing user data and progress
+- Manufacturing control center: suppliers, rolls, production orders, employee commissions
 
 ---
 
@@ -71,6 +72,17 @@ Then scan the QR code using the Expo Go app on your device.
 
 ---
 
+## Manufacturing Operations Platform
+
+The app now يتضمن لوحة تحكم كاملة لإدارة مصنع الملابس بما في ذلك الموردين، الرولات، أوامر الإنتاج، وحساب عمولات الموظفين. الواجهة مبنية باستخدام React Native Paper وتتكامل مع خادم Flask حديث يوفر REST API موحدة.
+
+### قدرات رئيسية
+- لوحة تحكم تعرض الملخص المالي، حالة المخزون، وأداء الموظفين.
+- إدارة الموردين: بيانات الاتصال، الرولات الموردة، وسجل الاستخدام.
+- مراقبة الرولات: الطول المتبقي، التكلفة، ونسبة الاستهلاك.
+- تسجيل أوامر الإنتاج مع حساب تلقائي لاستهلاك القماش، التكلفة، والأرباح.
+- تتبع عمولات الموظفين وإجمالي القطع المنتجة لكل موظف.
+
 ## API and Backend Setup
 
 ### YouTube API
@@ -85,6 +97,26 @@ Then scan the QR code using the Expo Go app on your device.
 2. Create a new project
 3. Enable Firestore Database and Authentication
 4. Add your Firebase configuration in `/services/firebase.js`
+
+### Flask Manufacturing Backend
+
+1. انتقل إلى مجلد الواجهة الخلفية:
+   ```bash
+   cd backend
+   python -m venv .venv
+   source .venv/bin/activate  # على ويندوز: .venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
+2. أنشئ قاعدة البيانات (سيتم إنشاء الجداول تلقائياً عند أول تشغيل). أسهل طريقة هي استخدام سكريبت التهيئة السريع:
+   ```bash
+   python -m backend.seed
+   ```
+   أو يمكنك تشغيل الخادم مباشرة وسيقوم بإنشاء قاعدة البيانات الفارغة.
+3. شغل الخادم:
+   ```bash
+   flask --app backend.app:create_app run --host 0.0.0.0 --port 5000
+   ```
+4. تأكد أن تطبيق Expo يشير إلى نفس العنوان (يمكن تعديل المتغير في `app.json` تحت `extra.MANUFACTURING_API_URL`).
 
 ---
 
