@@ -1,40 +1,24 @@
-import { createDrawerNavigator, DrawerContentScrollView, DrawerItemList, DrawerItem } from "@react-navigation/drawer";
-import AboutScreen from '../screens/CoursesScreen';
-import HomeScreen from '../screens/HomeScreen';
-import AboutUsScreen from "../screens/AboutUsScreen";
-import ChatbotScreen from "../AdminDashboard/pages/chatbot";
+import React from 'react';
 import { Alert } from 'react-native';
-import { logout } from '../lib/auth';
-import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
-import MyCourses from "../screens/Mycourses";
-import React from "react";
-import { NavigationContainer } from "@react-navigation/native";
+import { useNavigation } from '@react-navigation/native';
+import {
+  createDrawerNavigator,
+  DrawerContentScrollView,
+  DrawerItem,
+  DrawerItemList,
+} from '@react-navigation/drawer';
 
-import Login from "../login/Login";
-import Registration from "../Registration/Registration";
 import HomeScreen from '../screens/HomeScreen';
-import CourseStack from "./CourseStack";
-import MyCoursesScreen from "../screens/MyCoursesScreen";
-
+import CourseStack from './CourseStack';
+import MyCoursesScreen from '../screens/MyCoursesScreen';
+import ChatbotScreen from '../AdminDashboard/pages/chatbot';
+import Login from '../login/Login';
+import Registration from '../Registration/Registration';
+import ManufacturingNavigator from './ManufacturingNavigator';
+import { logout } from '../lib/auth';
 
 const Drawer = createDrawerNavigator();
-
-
-function DrawerNavigator() {
-  return (
-
-    <Drawer.Navigator initialRouteName="Home">
-      <Drawer.Screen name="Chatbot" component={ChatbotScreen} />
-      <Drawer.Screen name="Login" component={Login} />
-      <Drawer.Screen name="Registration" component={Registration} />
-      <Drawer.Screen name="Home" component={HomeScreen} />
-      <Drawer.Screen name="Courses" component={CourseStack} options={{ headerShown: true }} />
-      <Drawer.Screen name="MyCourses" component={MyCoursesScreen} options={{ headerShown: false }} />
-    </Drawer.Navigator>
-  );
-
-}
 
 function CustomDrawerContent(props) {
   const navigation = useNavigation();
@@ -42,38 +26,54 @@ function CustomDrawerContent(props) {
 
   const handleLogout = () => {
     Alert.alert(
-      t("logout.confirm"),
-      t("logout.message"),
+      t('logout.confirm'),
+      t('logout.message'),
       [
         {
-          text: t("cancel"),
-          style: "cancel"
+          text: t('cancel'),
+          style: 'cancel',
         },
         {
-          text: t("ok"),
+          text: t('ok'),
           onPress: () => {
             logout()
               .then(() => {
-                navigation.navigate("Login");
+                navigation.navigate('Login');
               })
               .catch((error) => {
                 console.log(error);
               });
-
-          }
-        }
-      ]
+          },
+        },
+      ],
     );
   };
 
   return (
     <DrawerContentScrollView {...props}>
       <DrawerItemList {...props} />
-      <DrawerItem label="Logout" onPress={handleLogout} />
+      <DrawerItem label={t('logout.button', { defaultValue: 'Logout' })} onPress={handleLogout} />
     </DrawerContentScrollView>
   );
 }
 
+function DrawerNavigator() {
+  return (
+    <Drawer.Navigator
+      initialRouteName="Home"
+      drawerContent={(props) => <CustomDrawerContent {...props} />}
+      screenOptions={{ headerShown: false }}
+    >
+      <Drawer.Screen name="Home" component={HomeScreen} options={{ title: 'الرئيسية' }} />
+      <Drawer.Screen name="Courses" component={CourseStack} options={{ title: 'الدورات' }} />
+      <Drawer.Screen name="MyCourses" component={MyCoursesScreen} options={{ title: 'دوراتي' }} />
+      <Drawer.Screen name="Chatbot" component={ChatbotScreen} options={{ title: 'مساعد ذكي' }} />
+      <Drawer.Screen name="Manufacturing" component={ManufacturingNavigator} options={{ title: 'منصة التصنيع' }} />
+      <Drawer.Screen name="Login" component={Login} options={{ title: 'تسجيل الدخول' }} />
+      <Drawer.Screen name="Registration" component={Registration} options={{ title: 'إنشاء حساب' }} />
+    </Drawer.Navigator>
+  );
+}
 
-
-export { DrawerNavigator, CustomDrawerContent };
+export { CustomDrawerContent };
+export default DrawerNavigator;
